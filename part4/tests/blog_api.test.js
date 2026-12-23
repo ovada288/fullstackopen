@@ -61,9 +61,68 @@ describe('addition of a new blog', () => {
     assert.strictEqual(response.body.length, initialBlogs.length + 1)
   })
 
+  test('defaults likes to 0 if missing', async () => {
+    const newBlog = { title: 'No Likes Blog', author: 'Tester', url: 'https://nolikes.com' }
+    const response = await api
+      .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+
+    assert.strictEqual(response.body.likes, 0)
+  })
+
+  test('fails with 400 if title is missing', async () => {
+    const newBlog = { author: 'Tester', url: 'https://notitle.com' }
+    await api
+      .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
+      .send(newBlog)
+      .expect(400)
+  })
+
+  test('fails with 400 if url is missing', async () => {
+    const newBlog = { title: 'No URL Blog', author: 'Tester' }
+    await api
+      .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
+      .send(newBlog)
+      .expect(400)
+  })
+
   test('fails with 401 if token is not provided', async () => {
     const newBlog = { title: 'No Token Blog', author: 'Tester', url: 'https://no.com' }
     await api.post('/api/blogs').send(newBlog).expect(401)
+  })
+})
+
+describe('deletion of a blog', () => {
+  test('succeeds with status 204 if deleted by creator', async () => {
+    const blogsAtStart = (await api.get('/api/blogs')).body
+    const blogToDelete = blogsAtStart[0]
+
+    await api
+      .delete(`/api/blogs/${blogToDelete.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204)
+
+    const blogsAtEnd = (await api.get('/api/blogs')).body
+    assert.strictEqual(blogsAtEnd.length, initialBlogs.length - 1)
+  })
+})
+
+describe('updating a blog', () => {
+  test('succeeds in updating likes', async () => {
+    const blogsAtStart = (await api.get('/api/blogs')).body
+    const blogToUpdate = blogsAtStart[0]
+
+    const updatedData = { ...blogToUpdate, likes: blogToUpdate.likes + 1, user: blogToUpdate.user.id }
+    const response = await api
+      .put(`/api/blogs/${blogToUpdate.id}`)
+      .send(updatedData)
+      .expect(200)
+
+    assert.strictEqual(response.body.likes, blogToUpdate.likes + 1)
   })
 })
 
