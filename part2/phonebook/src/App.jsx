@@ -85,24 +85,39 @@ const App = () => {
             setNewNumber('')
             notify(`Updated ${returnedPerson.name}`)
           })
-          .catch(() => {
-            notify(
-              `Information of ${existing.name} has already been removed from server`,
-              'error'
-            )
-            setPersons(persons.filter((p) => p.id !== existing.id))
+          .catch((error) => {
+            if (error.response?.status === 404) {
+              notify(
+                `Information of ${existing.name} has already been removed from server`,
+                'error'
+              )
+              setPersons(persons.filter((p) => p.id !== existing.id))
+            } else {
+              notify(
+                error.response?.data?.error || 'Failed to update person',
+                'error'
+              )
+            }
           })
       }
       return
     }
 
     const newPerson = { name: newName.trim(), number: newNumber }
-    personService.create(newPerson).then((returnedPerson) => {
-      setPersons(persons.concat(returnedPerson))
-      setNewName('')
-      setNewNumber('')
-      notify(`Added ${returnedPerson.name}`)
-    })
+    personService
+      .create(newPerson)
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson))
+        setNewName('')
+        setNewNumber('')
+        notify(`Added ${returnedPerson.name}`)
+      })
+      .catch((error) => {
+        notify(
+          error.response?.data?.error || 'Failed to add person',
+          'error'
+        )
+      })
   }
 
   const deletePerson = (person) => {
@@ -113,12 +128,19 @@ const App = () => {
           setPersons(persons.filter((p) => p.id !== person.id))
           notify(`Deleted ${person.name}`)
         })
-        .catch(() => {
-          notify(
-            `Information of ${person.name} has already been removed from server`,
-            'error'
-          )
-          setPersons(persons.filter((p) => p.id !== person.id))
+        .catch((error) => {
+          if (error.response?.status === 404) {
+            notify(
+              `Information of ${person.name} has already been removed from server`,
+              'error'
+            )
+            setPersons(persons.filter((p) => p.id !== person.id))
+          } else {
+            notify(
+              error.response?.data?.error || 'Failed to delete person',
+              'error'
+            )
+          }
         })
     }
   }
