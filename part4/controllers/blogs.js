@@ -35,7 +35,7 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
     return response.status(404).end()
   }
 
-  if (blog.user.toString() !== user._id.toString()) {
+  if (blog.user?.toString() !== user._id.toString()) {
     return response.status(403).json({ error: 'unauthorized action' })
   }
 
