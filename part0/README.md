@@ -2,9 +2,9 @@
 
 | Soal | File | Status |
 |---|---|---|
-| 0.4 New note diagram | [0.4.md](0.4.md) | belum |
-| 0.5 Single page app diagram | [0.5.md](0.5.md) | belum |
-| 0.6 New note in single page app diagram | [0.6.md](0.6.md) | belum |
+| 0.4 New note diagram | [0.4.md](0.4.md) | selesai |
+| 0.5 Single page app diagram | [0.5.md](0.5.md) | selesai |
+| 0.6 New note in single page app diagram | [0.6.md](0.6.md) | selesai |
 
 Soal 0.1-0.3 adalah bahan bacaan (HTML, CSS, form), tidak ada file yang dikumpulkan.
 
