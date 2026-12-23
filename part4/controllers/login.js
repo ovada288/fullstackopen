@@ -4,7 +4,11 @@ const loginRouter = require('express').Router()
 const User = require('../models/user')
 
 loginRouter.post('/', async (request, response) => {
-  const { username, password } = request.body
+  const { username, password } = request.body || {}
+
+  if (!username || !password) {
+    return response.status(400).json({ error: 'username and password required' })
+  }
 
   const user = await User.findOne({ username })
   const passwordCorrect =
