@@ -10,6 +10,13 @@ describe('Blog app', () => {
         password: 'secret',
       },
     })
+    await request.post('http://localhost:3003/api/users', {
+      data: {
+        name: 'Other User',
+        username: 'other',
+        password: 'secret',
+      },
+    })
     await page.goto('/')
   })
 
@@ -73,6 +80,49 @@ describe('Blog app', () => {
       page.once('dialog', (dialog) => dialog.accept())
       await page.getByRole('button', { name: 'remove' }).click()
       await expect(page.locator('.blog').getByText('Delete Me')).not.toBeVisible()
+    })
+
+    test('only the creator sees the remove button', async ({ page }) => {
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByTestId('title').fill('Secret Blog')
+      await page.getByTestId('author').fill('Root')
+      await page.getByTestId('url').fill('https://secret.dev')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.locator('.blog').getByText('Secret Blog Root')).toBeVisible()
+
+      await page.getByRole('button', { name: 'logout' }).click()
+      await page.getByTestId('username').fill('other')
+      await page.getByTestId('password').fill('secret')
+      await page.getByRole('button', { name: 'login' }).click()
+      await expect(page.getByText('Other User logged in')).toBeVisible()
+
+      await page.getByRole('button', { name: 'view' }).click()
+      await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+    })
+
+    test('blogs are ordered according to likes with the most likes first', async ({ page }) => {
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByTestId('title').fill('First Blog')
+      await page.getByTestId('author').fill('Author A')
+      await page.getByTestId('url').fill('https://first.dev')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.locator('.blog').getByText('First Blog Author A')).toBeVisible()
+
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByTestId('title').fill('Second Blog')
+      await page.getByTestId('author').fill('Author B')
+      await page.getByTestId('url').fill('https://second.dev')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.locator('.blog').getByText('Second Blog Author B')).toBeVisible()
+
+      const secondBlog = page.locator('.blog').filter({ hasText: 'Second Blog' })
+      await secondBlog.getByRole('button', { name: 'view' }).click()
+      await secondBlog.getByRole('button', { name: 'like' }).click()
+      await expect(secondBlog.getByText('likes 1')).toBeVisible()
+
+      const blogs = page.locator('.blog')
+      await expect(blogs.first()).toContainText('Second Blog')
+      await expect(blogs.nth(1)).toContainText('First Blog')
     })
   })
 })
