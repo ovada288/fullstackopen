@@ -34,7 +34,7 @@ const mostLikes = (blogs) => {
     likesByAuthor[blog.author] = (likesByAuthor[blog.author] || 0) + (blog.likes || 0)
   }
   let maxAuthor = null
-  let maxLikes = 0
+  let maxLikes = -1
   for (const [author, likes] of Object.entries(likesByAuthor)) {
     if (likes > maxLikes) {
       maxAuthor = author
