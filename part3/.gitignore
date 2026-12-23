@@ -1,0 +1,4 @@
+node_modules
+.env
+# dist frontend ikut di-commit supaya bisa dilayani backend saat deploy
+!dist
